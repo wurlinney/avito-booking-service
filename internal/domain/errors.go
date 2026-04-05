@@ -4,7 +4,6 @@ import "errors"
 
 var (
 	ErrNotFound          = errors.New("not found")
-	ErrAlreadyExists     = errors.New("already exists")
 	ErrSlotAlreadyBooked = errors.New("slot is already booked")
 	ErrScheduleExists    = errors.New("schedule for this room already exists and cannot be changed")
 	ErrForbidden         = errors.New("forbidden")
