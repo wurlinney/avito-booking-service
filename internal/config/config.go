@@ -7,23 +7,12 @@ import (
 )
 
 const (
-	DefaultServerReadTimeout     = 15
-	DefaultServerWriteTimeout    = 15
-	DefaultServerIdleTimeout     = 60
-	DefaultServerShutdownTimeout = 10
-	DefaultServerMaxHeaderBytes  = 1 << 20          // 1MB
-	DefaultServerMaxBodySize     = 10 * 1024 * 1024 // 10MB
-
 	MinServerTimeout = 1
 	MinServerSize    = 1024
 
-	MinDatabasePort                = 1
-	MaxDatabasePort                = 65535
-	DefaultDatabaseMaxOpenConns    = 25
-	DefaultDatabaseMaxIdleConns    = 5
-	DefaultDatabaseConnMaxLifetime = 5 // минуты
-	DefaultDatabasePingTimeout     = 5 // секунды
-	MinDatabaseTimeout             = 1
+	MinDatabasePort    = 1
+	MaxDatabasePort    = 65535
+	MinDatabaseTimeout = 1
 )
 
 // Config - корневая конфигурация приложения.
@@ -38,12 +27,12 @@ type Config struct {
 type ServerConfig struct {
 	Host            string `env:"HOST" envDefault:""`
 	Port            string `env:"PORT" envDefault:"8080"`
-	ReadTimeout     int    `env:"READ_TIMEOUT" envDefault:"15"`          // секунды
-	WriteTimeout    int    `env:"WRITE_TIMEOUT" envDefault:"15"`         // секунды
-	IdleTimeout     int    `env:"IDLE_TIMEOUT" envDefault:"60"`          // секунды
-	ShutdownTimeout int    `env:"SHUTDOWN_TIMEOUT" envDefault:"10"`      // секунды
-	MaxHeaderBytes  int    `env:"MAX_HEADER_BYTES" envDefault:"1048576"` // 1MB
-	MaxBodySize     int    `env:"MAX_BODY_SIZE" envDefault:"10485760"`   // 10MB
+	ReadTimeout     int    `env:"READ_TIMEOUT" envDefault:"15"`
+	WriteTimeout    int    `env:"WRITE_TIMEOUT" envDefault:"15"`
+	IdleTimeout     int    `env:"IDLE_TIMEOUT" envDefault:"60"`
+	ShutdownTimeout int    `env:"SHUTDOWN_TIMEOUT" envDefault:"10"`
+	MaxHeaderBytes  int    `env:"MAX_HEADER_BYTES" envDefault:"1048576"`
+	MaxBodySize     int    `env:"MAX_BODY_SIZE" envDefault:"10485760"`
 }
 
 // DatabaseConfig - конфигурация подключения к PostgreSQL.
@@ -54,10 +43,11 @@ type DatabaseConfig struct {
 	Password        string `env:"PASSWORD" envDefault:"booking_secret"`
 	DBName          string `env:"NAME" envDefault:"booking_db"`
 	SSLMode         string `env:"SSLMODE" envDefault:"disable"`
-	MaxOpenConns    int    `env:"MAX_OPEN_CONNS" envDefault:"25"`
-	MaxIdleConns    int    `env:"MAX_IDLE_CONNS" envDefault:"5"`
-	ConnMaxLifetime int    `env:"CONN_MAX_LIFETIME" envDefault:"5"` // минуты
-	PingTimeout     int    `env:"PING_TIMEOUT" envDefault:"5"`      // секунды
+	MigrationsPath  string `env:"MIGRATIONS_PATH" envDefault:"migrations"`
+	MaxOpenConns    int    `env:"MAX_OPEN_CONNS" envDefault:"50"`
+	MaxIdleConns    int    `env:"MAX_IDLE_CONNS" envDefault:"10"`
+	ConnMaxLifetime int    `env:"CONN_MAX_LIFETIME" envDefault:"5"`
+	PingTimeout     int    `env:"PING_TIMEOUT" envDefault:"5"`
 }
 
 // JWTConfig - конфигурация JWT-аутентификации.
