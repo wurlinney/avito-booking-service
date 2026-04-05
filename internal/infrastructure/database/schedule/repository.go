@@ -5,25 +5,26 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"time"
 
+	trmsqlx "github.com/avito-tech/go-transaction-manager/drivers/sqlx/v2"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 	"github.com/lib/pq"
 
-	trmsqlx "github.com/avito-tech/go-transaction-manager/drivers/sqlx/v2"
-
-	"github.com/Alina/test-backend-wurlinney/internal/domain"
-	domainSchedule "github.com/Alina/test-backend-wurlinney/internal/domain/schedule"
-	"github.com/Alina/test-backend-wurlinney/internal/infrastructure/database"
+	"github.com/wurlinney/test-backend-wurlinney/internal/domain"
+	domainSchedule "github.com/wurlinney/test-backend-wurlinney/internal/domain/schedule"
+	"github.com/wurlinney/test-backend-wurlinney/internal/infrastructure/database"
 )
 
 type Repository struct {
 	db     *sqlx.DB
 	getter *trmsqlx.CtxGetter
+	log    database.Logger
 }
 
-func New(db *sqlx.DB, getter *trmsqlx.CtxGetter) *Repository {
-	return &Repository{db: db, getter: getter}
+func New(db *sqlx.DB, getter *trmsqlx.CtxGetter, log database.Logger) *Repository {
+	return &Repository{db: db, getter: getter, log: log}
 }
 
 func (r *Repository) Create(ctx context.Context, s domainSchedule.Schedule) (domainSchedule.Schedule, error) {
@@ -37,6 +38,7 @@ func (r *Repository) Create(ctx context.Context, s domainSchedule.Schedule) (dom
 		VALUES ($1, $2, $3, $4, $5)
 		RETURNING id, room_id, days_of_week, start_time, end_time`
 
+	start := time.Now()
 	var m scheduleModel
 	err := r.getter.DefaultTrOrDB(ctx, r.db).QueryRowxContext(
 		ctx, query,
@@ -49,6 +51,12 @@ func (r *Repository) Create(ctx context.Context, s domainSchedule.Schedule) (dom
 		return domainSchedule.Schedule{}, fmt.Errorf("schedule repo: create: %w", err)
 	}
 
+	r.log.DebugContext(ctx, "sql query",
+		"op", "schedule.Create",
+		"schedule_id", s.ID,
+		"room_id", s.RoomID,
+		"duration_ms", time.Since(start).Milliseconds(),
+	)
 	return toDomain(m), nil
 }
 

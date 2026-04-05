@@ -5,28 +5,28 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"time"
 
+	trmsqlx "github.com/avito-tech/go-transaction-manager/drivers/sqlx/v2"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 
-	trmsqlx "github.com/avito-tech/go-transaction-manager/drivers/sqlx/v2"
-
-	"github.com/Alina/test-backend-wurlinney/internal/domain"
-	domainUser "github.com/Alina/test-backend-wurlinney/internal/domain/user"
-	"github.com/Alina/test-backend-wurlinney/internal/infrastructure/database"
+	"github.com/wurlinney/test-backend-wurlinney/internal/domain"
+	domainUser "github.com/wurlinney/test-backend-wurlinney/internal/domain/user"
+	"github.com/wurlinney/test-backend-wurlinney/internal/infrastructure/database"
 )
 
 type Repository struct {
 	db     *sqlx.DB
 	getter *trmsqlx.CtxGetter
+	log    database.Logger
 }
 
-func New(db *sqlx.DB, getter *trmsqlx.CtxGetter) *Repository {
-	return &Repository{db: db, getter: getter}
+func New(db *sqlx.DB, getter *trmsqlx.CtxGetter, log database.Logger) *Repository {
+	return &Repository{db: db, getter: getter, log: log}
 }
 
 // Upsert создаёт пользователя или возвращает существующего (для dummyLogin).
-// Сначала ищем по ID - если уже есть, возвращаем. Иначе вставляем.
 func (r *Repository) Upsert(ctx context.Context, user domainUser.User) (domainUser.User, error) {
 	existing, err := r.GetByID(ctx, user.ID)
 	if err == nil {
@@ -41,6 +41,7 @@ func (r *Repository) Upsert(ctx context.Context, user domainUser.User) (domainUs
 		VALUES ($1, $2, $3, $4, $5)
 		RETURNING id, email, password, role, created_at`
 
+	start := time.Now()
 	var m userModel
 	err = r.getter.DefaultTrOrDB(ctx, r.db).QueryRowxContext(
 		ctx, query,
@@ -50,6 +51,11 @@ func (r *Repository) Upsert(ctx context.Context, user domainUser.User) (domainUs
 		return domainUser.User{}, fmt.Errorf("user repo: upsert insert: %w", err)
 	}
 
+	r.log.DebugContext(ctx, "sql query",
+		"op", "user.Upsert",
+		"user_id", user.ID,
+		"duration_ms", time.Since(start).Milliseconds(),
+	)
 	return toDomain(m), nil
 }
 
@@ -60,6 +66,7 @@ func (r *Repository) Create(ctx context.Context, user domainUser.User) (domainUs
 		VALUES ($1, $2, $3, $4, $5)
 		RETURNING id, email, password, role, created_at`
 
+	start := time.Now()
 	var m userModel
 	err := r.getter.DefaultTrOrDB(ctx, r.db).QueryRowxContext(
 		ctx, query,
@@ -72,6 +79,11 @@ func (r *Repository) Create(ctx context.Context, user domainUser.User) (domainUs
 		return domainUser.User{}, fmt.Errorf("user repo: create: %w", err)
 	}
 
+	r.log.DebugContext(ctx, "sql query",
+		"op", "user.Create",
+		"user_id", user.ID,
+		"duration_ms", time.Since(start).Milliseconds(),
+	)
 	return toDomain(m), nil
 }
 

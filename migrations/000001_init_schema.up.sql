@@ -36,6 +36,10 @@ CREATE TABLE IF NOT EXISTS slots (
     UNIQUE (room_id, start_time)
 );
 
+-- Покрывающий индекс для ListAvailable: range scan по (room_id, start_time) + index-only доступ к id и end_time
+CREATE INDEX IF NOT EXISTS idx_slots_room_time_covering
+    ON slots (room_id, start_time) INCLUDE (id, end_time);
+
 -- Бронирования слотов пользователями
 CREATE TABLE IF NOT EXISTS bookings (
     id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),

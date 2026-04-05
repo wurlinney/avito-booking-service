@@ -1,6 +1,6 @@
 package slot
 
-import domainSlot "github.com/Alina/test-backend-wurlinney/internal/domain/slot"
+import domainSlot "github.com/wurlinney/test-backend-wurlinney/internal/domain/slot"
 
 func toDomain(m slotModel) domainSlot.Slot {
 	return domainSlot.Slot{

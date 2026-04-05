@@ -1,6 +1,6 @@
 package user
 
-import domainUser "github.com/Alina/test-backend-wurlinney/internal/domain/user"
+import domainUser "github.com/wurlinney/test-backend-wurlinney/internal/domain/user"
 
 func toDomain(m userModel) domainUser.User {
 	return domainUser.User{

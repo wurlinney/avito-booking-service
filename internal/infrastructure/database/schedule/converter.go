@@ -1,6 +1,6 @@
 package schedule
 
-import domainSchedule "github.com/Alina/test-backend-wurlinney/internal/domain/schedule"
+import domainSchedule "github.com/wurlinney/test-backend-wurlinney/internal/domain/schedule"
 
 func toDomain(m scheduleModel) domainSchedule.Schedule {
 	days := make([]domainSchedule.Weekday, len(m.DaysOfWeek))

@@ -7,7 +7,8 @@ import (
 
 	"github.com/jmoiron/sqlx"
 
-	"github.com/Alina/test-backend-wurlinney/internal/config"
+	"github.com/wurlinney/test-backend-wurlinney/internal/config"
+
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
 

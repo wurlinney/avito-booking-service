@@ -1,6 +1,6 @@
 package room
 
-import "github.com/Alina/test-backend-wurlinney/internal/domain/room"
+import "github.com/wurlinney/test-backend-wurlinney/internal/domain/room"
 
 func toDomain(m roomModel) room.Room {
 	return room.Room{

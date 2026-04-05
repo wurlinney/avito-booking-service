@@ -1,6 +1,6 @@
 package booking
 
-import domainBooking "github.com/Alina/test-backend-wurlinney/internal/domain/booking"
+import domainBooking "github.com/wurlinney/test-backend-wurlinney/internal/domain/booking"
 
 func toDomain(m bookingModel) domainBooking.Booking {
 	return domainBooking.Booking{
